@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IntraDay Pro — NSE &amp; BSE Live Indian Market Signals</title>
+<meta name="description" content="Live NSE &amp; BSE India intraday trading signals — Top 5 Buy &amp; Sell picks, 8 technical indicators, ₹ prices, ATR-based trade plans, interactive charts."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css?v=2"/>
+</head>
+<body>
+
+<!-- ── Ambient Background ─────────────────────────────────────────────── -->
+<div class="ambient-bg">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- ── Header ────────────────────────────────────────────────────────── -->
+<header class="header">
+  <div class="header-inner">
+
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+          <path d="M4 20L10 12L16 16L22 8" stroke="url(#g1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="22" cy="8" r="3" fill="#00e676"/>
+          <defs>
+            <linearGradient id="g1" x1="4" y1="20" x2="22" y2="8" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#4facfe"/><stop offset="1" stop-color="#00f2fe"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="logo-text-wrap">
+        <span class="logo-text">IntraDay<span class="logo-accent">Pro</span></span>
+        <span class="logo-sub">NSE &amp; BSE India</span>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="market-badge" id="marketBadge">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">NSE · BSE LIVE</span>
+      </div>
+      <div class="header-clock" id="liveTime"></div>
+      <div class="header-scan" id="scanCount"></div>
+    </div>
+
+    <nav class="header-nav">
+      <div class="search-wrap" style="display:flex;align-items:center;gap:6px;margin-right:12px;">
+        <input type="text" id="searchInput" placeholder="Search stock (e.g. ZOMATO)" style="background:var(--bg-card2);border:1px solid var(--border);border-radius:4px;padding:6px 10px;color:var(--text-1);font-family:var(--font);font-size:0.8rem;outline:none;width:180px;">
+        <button class="btn-primary" onclick="searchStock()" style="padding:6px 12px">Search</button>
+      </div>
+      <button class="btn-ghost active-nav" id="navAll"  onclick="filterExchange('ALL')">All Exch</button>
+      <button class="btn-ghost" id="navNSE"  onclick="filterExchange('NSE')">NSE</button>
+      <button class="btn-ghost" id="navBSE"  onclick="filterExchange('BSE')">BSE</button>
+      <button class="btn-primary" onclick="refreshAll()" id="refreshBtn" style="margin-left:8px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+        </svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<!-- ── Main ──────────────────────────────────────────────────────────── -->
+<main class="main">
+
+  <div class="multi-filters" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:14px;background:var(--bg-card);padding:14px 20px;border-radius:10px;border:1px solid var(--border);">
+    <div class="tf-tabs" style="display:flex;gap:8px;align-items:center;">
+      <span style="font-size:0.75rem;font-weight:700;color:var(--text-3);text-transform:uppercase;margin-right:4px;">Timeframe:</span>
+      <button class="btn-ghost active-tf" id="tf-intraday" onclick="setTF('intraday')">Intraday</button>
+      <button class="btn-ghost" id="tf-tomorrow" onclick="setTF('tomorrow')">Tomorrow's Pick</button>
+      <button class="btn-ghost" id="tf-longterm" onclick="setTF('longterm')">Long Term</button>
+    </div>
+    <div class="cap-tabs" style="display:flex;gap:8px;align-items:center;">
+      <span style="font-size:0.75rem;font-weight:700;color:var(--text-3);text-transform:uppercase;margin-right:4px;">Market Cap:</span>
+      <button class="btn-ghost active-cap" id="cap-all" onclick="setCap('ALL')">All</button>
+      <button class="btn-ghost" id="cap-large" onclick="setCap('Large Cap')">Large Cap</button>
+      <button class="btn-ghost" id="cap-mid" onclick="setCap('Mid Cap')">Mid Cap</button>
+      <button class="btn-ghost" id="cap-small" onclick="setCap('Small Cap')">Small Cap</button>
+    </div>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-label">Stocks Scanned</div>
+      <div class="stat-value" id="statScanned">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Strong Buy 🟢</div>
+      <div class="stat-value bull" id="statBuy">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Strong Sell 🔴</div>
+      <div class="stat-value bear" id="statSell">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Exchange</div>
+      <div class="stat-value" id="statExch" style="font-size:1rem;letter-spacing:.5px">NSE &amp; BSE</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">IST Update</div>
+      <div class="stat-value" id="statTime">—</div>
+    </div>
+  </div>
+
+  <!-- Exchange filter notice -->
+  <div class="filter-bar" id="filterBar" style="display:none">
+    <span class="filter-label" id="filterLabel">Showing: All Exchanges</span>
+    <button class="filter-clear" onclick="filterExchange('ALL')">Show All ×</button>
+  </div>
+
+  <!-- ── Watchlist Gap-Up Section ──────────────────────────────────────── -->
+  <div class="watchlist-section" id="watchlistSection">
+    <div class="watchlist-header">
+      <div class="watchlist-title-wrap">
+        <div class="watchlist-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 12L12 2l10 10"/><path d="M12 2v20"/><path d="M2 12h20"/></svg>
+        </div>
+        <div>
+          <div class="watchlist-title">📈 Watchlist — Gap Up Tracker</div>
+          <div class="watchlist-sub">Last 7 trading days · Open vs Prev Close · NSE</div>
+        </div>
+      </div>
+      <button class="btn-ghost" id="wlRefreshBtn" onclick="loadWatchlist(true)" style="font-size:0.78rem;padding:6px 14px;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle;margin-right:4px"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        Refresh
+      </button>
+    </div>
+    <div class="watchlist-grid" id="watchlistGrid">
+      <div class="wl-skeleton"></div><div class="wl-skeleton"></div>
+      <div class="wl-skeleton"></div><div class="wl-skeleton"></div>
+    </div>
+  </div>
+
+  <!-- Twin Panels -->
+  <div class="twin-panels">
+
+    <!-- Top 5 BUY -->
+    <div class="panel panel-buy">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-icon buy-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </div>
+          <span>Top 5 <strong>BUY</strong> · NSE &amp; BSE</span>
+        </div>
+        <span class="panel-badge buy-badge">LONG</span>
+      </div>
+      <div class="stock-list" id="buyList">
+        <div class="skeleton-row"></div><div class="skeleton-row"></div>
+        <div class="skeleton-row"></div><div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+      </div>
+    </div>
+
+    <!-- Top 5 SELL -->
+    <div class="panel panel-sell">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-icon sell-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+          </div>
+          <span>Top 5 <strong>SELL</strong> · NSE &amp; BSE</span>
+        </div>
+        <span class="panel-badge sell-badge">SHORT</span>
+      </div>
+      <div class="stock-list" id="sellList">
+        <div class="skeleton-row"></div><div class="skeleton-row"></div>
+        <div class="skeleton-row"></div><div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+      </div>
+    </div>
+
+  </div><!-- /twin-panels -->
+
+</main><!-- /main -->
+
+<!-- ── Stock Detail Modal ─────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="stockModal">
+    <button class="modal-close" onclick="closeStockModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="modal-inner" id="modalInner">
+      <div class="modal-loading"><div class="spin-ring"></div><p>Loading…</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Page Loader ────────────────────────────────────────────────────── -->
+<div class="page-loader" id="pageLoader">
+  <div class="loader-logo">
+    <div class="spin-ring large"></div>
+    <span>IntraDay<strong>Pro</strong></span>
+  </div>
+  <p>Scanning NSE &amp; BSE stocks…</p>
+</div>
+
+<!-- ── Toast ─────────────────────────────────────────────────────────── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="app.js?v=10"></script>
+</body>
+</html>
